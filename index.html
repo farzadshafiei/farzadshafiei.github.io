@@ -248,6 +248,7 @@ nav .cv:hover{background:var(--accent-soft)}
 .sheets .tag{display:inline-block;font:600 .64rem var(--mono);letter-spacing:.05em;text-transform:uppercase;padding:.1rem .4rem;border-radius:3px;margin-bottom:.4rem;color:#000;background:var(--accent)}
 .sheets .act{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.75rem}
 .sheets .act a{display:inline-flex;align-items:center;gap:.35rem;padding:.32rem .65rem;border:1px solid var(--accent);border-radius:5px;color:var(--accent);text-decoration:none;font:600 .8rem var(--sans)}
+.sheets.wide{grid-template-columns:minmax(0,1fr);max-width:40rem}.sheets.wide a.pv{height:auto;background:#fbf8f1}
 .sheets .act a:hover{background:var(--accent-soft)}
 .sheets .act svg{width:14px;height:14px}
 .sheets .tag.p{background:var(--mark)}
@@ -618,6 +619,7 @@ html:not([data-theme="dark"]) .sheet .wordlit.on .w{animation-name:wglowL}
 
 <section id="news" aria-labelledby="news-h"><h2 id="news-h">News</h2><div class="body">
   <ul class="news">
+    <li><time datetime="2026-11">Nov 2026</time><span>New on this site: an <a href="teaching/bridges.html">interactive lesson on the analytic geometry of bridge structures</a>.</span></li>
     <li><time datetime="2026-10">Oct 2026</time><span>Applying for lecturer and assistant professor positions in mathematics and civil engineering, starting Spring or Fall 2027.</span></li>
     <li><time datetime="2026-10">Oct 2026</time><span>New on this site: a teaching statement, a teaching introduction video and interactive versions of my research models.</span></li>
     <li><time datetime="2026-05">May 2026</time><span>Completed seven academic years as a Lecturer in UVA's Applied Mathematics Center (Fall 2019 – Spring 2026).</span></li>
@@ -757,6 +759,12 @@ html:not([data-theme="dark"]) .sheet .wordlit.on .w{animation-name:wglowL}
       <figcaption><span class="tag p">Probability · Class work</span><b>Discrete vs. continuous random variables</b>APMA 3100, sections 4.1–4.4: classifying random variables, PMF vs. PDF, CDFs, expected value and variance.<span class="act"><a href="teaching/APMA3100_Class_Work_4.1-4.4.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>View (2 pages)</a><a href="teaching/APMA3100_Class_Work_4.1-4.4.pdf" download><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>Download</a></span></figcaption></figure>
   </div>
   <p class="note">Each worksheet is shown with its solutions.</p>
+  <h3>Interactive lesson: analytic geometry of bridge structures</h3>
+  <p>A lesson I built to show where calculus lives in civil engineering. Students watch a parabolic arch and a suspension cable being drawn, then follow a point along each curve as its tangent line, slope, radius of curvature, arc length and cable tension update live. A slider changes the rise or sag so students can test how the shape changes every number.</p>
+  <div class="sheets wide">
+    <figure><a class="pv" href="teaching/bridges.html" target="_blank" rel="noopener"><img src="teaching/bridges-lesson.jpg" alt="Hand-drawn style animation of a suspension bridge: the parabolic main cable with a moving point showing its tension T and horizontal component H, beside formula panels for cable slope, tension and tower forces" loading="lazy" width="1100" height="681"></a>
+      <figcaption><span class="tag">Calculus · Interactive</span><b>Parabolic arches and suspension cables</b>Derivatives as slopes, the radius of curvature R = (1 + y′²)<sup>3/2</sup>/|y″|, arc length as an integral, and the tension in a cable from equilibrium (ΣF<sub>y</sub> = 0).<span class="act"><a href="teaching/bridges.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>Open the interactive lesson</a></span></figcaption></figure>
+  </div>
   </div>
   <p>I taught fully online sections from Spring 2020 to Spring 2021, including a compressed Summer 2020 ODE section of 26 students.</p>
   <div class="award">

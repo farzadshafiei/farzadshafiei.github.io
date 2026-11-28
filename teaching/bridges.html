@@ -1,0 +1,123 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Analytic Geometry of Bridge Structures · Farzad Shafiei Dizaji</title>
+<meta name="description" content="Interactive lesson by Farzad Shafiei Dizaji: parabolic arch and suspension bridges, with live tangent lines, slope, radius of curvature, arc length and cable tension.">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--red:#c62828;--green:#2e7d32;--paper:#fbf8f1}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);font-family:Caveat,'Segoe Print','Comic Sans MS',cursive;color:#33302a}
+.wrap{max-width:1100px;margin:0 auto;padding:14px}
+h1{font-size:clamp(30px,5vw,50px);margin:2px 0 0;text-align:center;color:var(--red);font-weight:700}h1 span{color:var(--green)}
+.sub{text-align:center;font-size:clamp(18px,2.6vw,25px);color:var(--green);margin:0 0 8px}
+canvas{width:100%;display:block;border-radius:14px;background:var(--paper);box-shadow:0 0 0 1.5px #e6dfcf inset}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:center;align-items:center;margin-top:10px;font-size:21px}
+button{font:inherit;font-size:21px;font-weight:700;padding:3px 16px;border-radius:10px;border:2px solid var(--green);background:#fff;color:var(--green);cursor:pointer}
+button.on{background:var(--green);color:#fff}
+.back{margin:0;font-size:20px}.back a{color:var(--green)}
+label{display:flex;align-items:center;gap:8px}input[type=range]{accent-color:var(--red);width:130px}
+</style></head><body><div class="wrap">
+<p class="back"><a href="../#teaching">← Back to Farzad Shafiei Dizaji · Teaching</a></p>
+<h1>Analytic Geometry of <span>Bridge Structures</span></h1>
+<p class="sub">Parabolas, tangents, curvature and tension in structural design</p>
+<canvas id="c" aria-label="Animated drawing of an arch bridge and a suspension bridge with their parabolic geometry"></canvas>
+<div class="ctrl">
+<button id="b0" class="on">Arch bridge</button><button id="b1">Suspension bridge</button><button id="bp" class="on">Auto-play</button>
+<label>Rise / sag <input id="sH" type="range" min="0.15" max="0.42" step="0.01" value="0.3"></label>
+<label>Speed <input id="sV" type="range" min="0.3" max="2" step="0.1" value="1"></label>
+</div></div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),W=1100,H=680;
+const RED='#c62828',GRN='#2e7d32',PINK='#f3c9c4',INK='#33302a';
+const q=new URLSearchParams(location.search);
+let scene=+(q.get('scene')||0),auto=!q.has('t'),t0=performance.now(),clock=0,last=performance.now();
+const sH=document.getElementById('sH'),sV=document.getElementById('sV');
+function fit(){const d=window.devicePixelRatio||1,w=cv.clientWidth;cv.width=w*d;cv.height=w*H/W*d;ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0)}
+addEventListener('resize',fit);fit();
+const cl=v=>Math.max(0,Math.min(1,v)),ease=v=>{v=cl(v);return v<.5?2*v*v:1-Math.pow(-2*v+2,2)/2};
+function setScene(s){scene=s;clock=0;document.getElementById('b0').classList.toggle('on',s==0);document.getElementById('b1').classList.toggle('on',s==1)}
+document.getElementById('b0').onclick=()=>setScene(0);document.getElementById('b1').onclick=()=>setScene(1);
+document.getElementById('bp').onclick=e=>{auto=!auto;e.target.classList.toggle('on',auto)};
+function poly(p,c,w=2.6,a=1,dash){if(p.length<2)return;ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap=ctx.lineJoin='round';if(dash)ctx.setLineDash(dash);
+ for(const [dx,dy,al] of [[0,0,1],[.9,-.7,.35]]){ctx.globalAlpha=a*al;ctx.beginPath();ctx.moveTo(p[0][0]+dx,p[0][1]+dy);for(const pt of p)ctx.lineTo(pt[0]+dx,pt[1]+dy);ctx.stroke()}ctx.restore()}
+const line=(x1,y1,x2,y2,c,w,a,d)=>poly([[x1,y1],[x2,y2]],c,w,a,d);
+function arrow(x1,y1,x2,y2,c,w=2.6,a=1){line(x1,y1,x2,y2,c,w,a);const g=Math.atan2(y2-y1,x2-x1),k=12;ctx.save();ctx.globalAlpha=a;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-k*Math.cos(g-.4),y2-k*Math.sin(g-.4));ctx.lineTo(x2-k*Math.cos(g+.4),y2-k*Math.sin(g+.4));ctx.fill();ctx.restore()}
+function txt(s,x,y,c=INK,sz=24,al='left',a=1,wt=700,mw,bg){ctx.save();ctx.globalAlpha=a;ctx.font=`${wt} ${sz}px Caveat, 'Segoe Print', cursive`;ctx.textAlign=al;ctx.textBaseline='middle';
+ if(bg){let w=ctx.measureText(s).width;if(mw)w=Math.min(w,mw);const x0=al=='center'?x-w/2:al=='right'?x-w:x;ctx.fillStyle='rgba(251,248,241,.9)';ctx.beginPath();ctx.roundRect(x0-5,y-sz*.6,w+10,sz*1.2,6);ctx.fill()}
+ ctx.fillStyle=c;mw?ctx.fillText(s,x,y,mw):ctx.fillText(s,x,y);ctx.restore()}
+const lab=(s,x,y,c,sz,al,a)=>txt(s,x,y,c,sz,al,a,700,undefined,true);
+function panel(x,y,w,rows,a,c=RED,rot=0){if(a<=0)return;const h=rows.length*27+14;ctx.save();ctx.globalAlpha=a;ctx.translate(x+w/2,y+h/2);ctx.rotate(rot);ctx.translate(-x-w/2,-y-h/2);
+ ctx.fillStyle='rgba(255,255,255,.85)';ctx.strokeStyle=c;ctx.lineWidth=2.2;ctx.beginPath();ctx.roundRect(x,y,w,h,12);ctx.fill();ctx.stroke();
+ rows.forEach((r,i)=>txt(r[0],x+12,y+20+i*27,r[1]||INK,r[2]||22,'left',1,r[3]||700,w-22));ctx.restore()}
+function water(y0,ph){for(let k=0;k<4;k++){const p=[];for(let x=20;x<=1080;x+=12)p.push([x,y0+k*15+3*Math.sin(x*.045+ph*(1+k*.3)+k)]);poly(p,k%2?GRN:'#5b8fa8',1.4,.35-k*.06)}}
+function tree(x,y,s,a){ctx.save();ctx.globalAlpha=a;for(const [dx,dy,r] of [[0,0,1],[-.9,.4,.8],[.9,.45,.8],[-.4,-.7,.75],[.5,-.6,.7]]){ctx.beginPath();ctx.arc(x+dx*s,y+dy*s,r*s,0,7);ctx.fillStyle='rgba(76,140,74,.25)';ctx.fill();ctx.strokeStyle=GRN;ctx.lineWidth=1.6;ctx.stroke()}ctx.restore()}
+function dot(x,y,c=RED){ctx.save();ctx.fillStyle=c;ctx.globalAlpha=.25;ctx.beginPath();ctx.arc(x,y,11,0,7);ctx.fill();ctx.globalAlpha=1;ctx.beginPath();ctx.arc(x,y,5.5,0,7);ctx.fill();ctx.restore()}
+function simpson(f,a,b,n=200){const h=(b-a)/n;let s=f(a)+f(b);for(let i=1;i<n;i++)s+=f(a+i*h)*(i%2?4:2);return s*h/3}
+const f2=v=>v.toFixed(2);
+
+function arch(t){
+ const h=+sH.value,X=x=>80+720*x,Y=y=>540-720*y,ya=x=>4*h*x*(1-x),yp=x=>4*h*(1-2*x),ypp=-8*h,dk=h+.07;
+ water(565,t*1.4);tree(36,520,22,ease(t-3));tree(880,512,20,ease(t-3.2));
+ const a=ease(t/1.2);arrow(X(-.06),Y(0),X(-.06)+840*a,Y(0),RED,2.4,a);arrow(X(0),Y(-.02),X(0),Y(-.02)-(dk*720+60)*a,GRN,2.4,a);
+ txt('x',X(-.06)+848,Y(0)+2,RED,28,'left',a);txt('y',X(0)+10,Y(dk)-60,GRN,28,'left',a);
+ const e=ease((t-3.2)/2.2);
+ ctx.save();ctx.globalAlpha=e;ctx.fillStyle=PINK;ctx.strokeStyle=RED;ctx.lineWidth=2;for(const xx of [-.09,1.01]){ctx.beginPath();ctx.rect(X(xx),Y(dk),58,Y(0)-Y(dk)+18);ctx.fill();ctx.stroke()}ctx.restore();
+ poly([[X(-.1),Y(dk)],[X(-.1)+864*e,Y(dk)]],GRN,5,e);poly([[X(-.1),Y(dk)+9],[X(-.1)+864*e,Y(dk)+9]],GRN,2,e);
+ for(let k=1;k<20;k++){const xx=k/20;if(xx<e*1.15)line(X(xx),Y(ya(xx)),X(xx),Y(dk),GRN,1.8,.85)}
+ const p=ease((t-1.2)/2.6),pts=[],inn=[];for(let i=0;i<=200*p;i++){const x=i/200;pts.push([X(x),Y(ya(x))])}
+ for(let i=8;i<=192;i++){const x=i/200;inn.push([X(x),Y(ya(x)*.86)])}
+ poly(inn,GRN,2,e);for(let i=8;i<192;i+=8){const x1=i/200,x2=(i+4)/200,x3=(i+8)/200;poly([[X(x1),Y(ya(x1)*.86)],[X(x2),Y(ya(x2))],[X(x3),Y(ya(x3)*.86)]],GRN,1.4,e*.8)}
+ poly(pts,RED,3.6);
+ lab('(0, 0)',X(0)-10,Y(0)+24,RED,24,'right',p);lab('(L, 0)',X(1)+10,Y(0)+24,RED,24,'left',p);
+ if(p>.99){dot(X(.5),Y(h),GRN);lab('vertex (L/2, h)',X(.5)+14,Y(h)-26,GRN,24,'left',ease(t-4));}
+ const d=ease(t-4.2);arrow(X(.5),Y(0)+38,X(1),Y(0)+38,GRN,1.8,d);arrow(X(.5),Y(0)+38,X(0),Y(0)+38,GRN,1.8,d);lab('Span L',X(.5),Y(0)+56,GRN,25,'center',d);
+ panel(870,26,215,[['Arch axis (parabola)',RED,23],['y = 4h·x(L − x) / L²',INK],[`h / L = ${f2(h)}`,GRN]],ease(t-2),RED,-.012);
+ const s=simpson(x=>Math.sqrt(1+yp(x)**2),0,1);
+ const u=t-5.6;if(u>0){const fa=ease(u),xp=.5+.42*Math.sin(u*.55),y=ya(xp),m=yp(xp),R=Math.pow(1+m*m,1.5)/Math.abs(ypp),cx=xp-m*(1+m*m)/ypp,cy=y+(1+m*m)/ypp,th=Math.atan(m)*180/Math.PI;
+  ctx.save();ctx.beginPath();ctx.rect(0,0,862,H);ctx.clip();ctx.globalAlpha=.55*fa;ctx.setLineDash([7,7]);ctx.strokeStyle=GRN;ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(X(cx),Y(cy),R*720,0,7);ctx.stroke();ctx.restore();
+  line(X(xp),Y(y),X(cx),Y(cy),GRN,1.4,.6*fa,[4,5]);
+  const n=Math.hypot(1,m),L2=.2;line(X(xp-L2/n),Y(y-L2*m/n),X(xp+L2/n),Y(y+L2*m/n),'#1565c0',2.8,fa);
+  line(X(xp),Y(y),X(xp)+70,Y(y),INK,1.2,.6*fa,[4,4]);ctx.save();ctx.globalAlpha=fa;ctx.strokeStyle=INK;ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(X(xp),Y(y),46,0,-Math.atan(m),m>0);ctx.stroke();ctx.restore();
+  lab('θ',X(xp)+52,Y(y)-(m>0?16:-16),INK,24,'left',fa);dot(X(xp),Y(y));
+  panel(870,150,215,[['Slope of the tangent',RED,23],["m = y′ = 4h(L − 2x)/L²",INK],[`m = ${f2(m)},  θ = ${th.toFixed(1)}°`,'#1565c0']],fa,RED,.01);
+  panel(870,270,215,[['Radius of curvature',RED,23],["R = (1 + y′²)^3/2 / |y″|",INK],[`y″ = −8h/L² = ${f2(ypp)}`,INK,21],[`R = ${f2(R)} L`,GRN]],ease(u-1.2),GRN,-.01);
+  panel(870,418,215,[['Arch length',RED,23],["s = ∫ √(1 + y′²) dx, 0 → L",INK],[`s = ${f2(s)} L`,GRN]],ease(u-2.4),RED,.012);
+ }}
+
+function susp(t){
+ const r=+sH.value*.8,c=.035,X=x=>470+640*x,Y=y=>520-640*y,yc=x=>c+4*r*x*x,yp=x=>8*r*x,top=c+r+.07;
+ water(560,t*1.4);tree(40,505,22,ease(t-3));tree(905,505,18,ease(t-3.3));
+ const a=ease(t/1.2);
+ poly([[X(-.72),Y(0)],[X(-.72)+(X(.72)-X(-.72))*a,Y(0)]],GRN,5,a);poly([[X(-.72),Y(-.035)],[X(-.72)+(X(.72)-X(-.72))*a,Y(-.035)]],GRN,2,a);
+ for(let x=-.7;x<.7*a*2-.7;x+=.04)poly([[X(x),Y(0)],[X(x+.02),Y(-.035)],[X(x+.04),Y(0)]],GRN,1.2,a*.7);
+ const e=ease((t-.8)/1.8);for(const s of [-1,1]){const tx=X(s*.5);ctx.save();ctx.globalAlpha=e;ctx.fillStyle=PINK;ctx.strokeStyle=RED;ctx.lineWidth=2;ctx.beginPath();ctx.rect(tx-30,Y(-.07),60,28);ctx.fill();ctx.stroke();ctx.restore();
+  const yt=Y(-.07)-(Y(-.07)-Y(top))*e;for(const o of [-14,14])line(tx+o,Y(-.07),tx+o,yt,GRN,5,e);
+  for(let k=0;k<4;k++){const y1=Y(-.07)-(Y(-.07)-Y(top))*k/4,y2=Y(-.07)-(Y(-.07)-Y(top))*(k+1)/4;if(y2>=yt-1){line(tx-14,y1,tx+14,y2,GRN,1.6,e);line(tx+14,y1,tx-14,y2,GRN,1.6,e)}}}
+ const p=ease((t-2.2)/2.4),R=[],Lf=[];for(let i=0;i<=100*p;i++){const x=i/200;R.push([X(x),Y(yc(x))]);Lf.push([X(-x),Y(yc(-x))])}
+ poly(R,RED,3.4);poly(Lf,RED,3.4);
+ const sd=ease((t-4.4)/1);for(const s of [-1,1]){const pts=[];for(let i=0;i<=20*sd;i++){const k=i/20,x=s*(.5+.22*k);pts.push([X(x),Y((c+r)*(1-k)*(1-k*.3))])}poly(pts,RED,3,sd)}
+ const hg=ease((t-4)/2);for(let x=-.475;x<.49;x+=.025){if(Math.abs(x)<hg*.5)line(X(x),Y(yc(x)),X(x),Y(0),GRN,1.3,.8)}
+ if(p>.99){dot(X(0),Y(c),GRN);lab('vertex (0, c)',X(0)+14,Y(c)-34,GRN,23,'left',ease(t-4.6))}
+ const dd=ease(t-5);arrow(X(0),Y(-.16),X(.5),Y(-.16),GRN,1.8,dd);arrow(X(0),Y(-.16),X(-.5),Y(-.16),GRN,1.8,dd);lab('Span L',X(0),Y(-.16)+18,GRN,25,'center',dd);
+ line(X(.5)+38,Y(c+r),X(.5)+38,Y(c),RED,1.4,dd,[5,5]);lab('sag f',X(.5)+44,Y(c+r/2),RED,23,'left',dd);
+ for(let x=-.45;x<=.46;x+=.15)arrow(X(x),Y(0)-34,X(x),Y(0)-8,'#8d6e63',1.8,ease(t-5.4)*.8);lab('w = uniform deck load (hangers carry it to the cable)',X(0),Y(.22),'#8d6e63',22,'center',ease(t-5.4));
+ const Hh=1/(8*r),Tm=Hh*Math.sqrt(1+(4*r)**2);
+ panel(905,26,182,[['Main cable',RED,23],['y = c + 4f x² / L²',INK],[`f / L = ${f2(r)}`,GRN]],ease(t-2.6),RED,.012);
+ const u=t-6;if(u>0){const fa=ease(u),xp=.4*Math.sin(u*.5),y=yc(xp),m=yp(xp),T=Hh*Math.sqrt(1+m*m),th=Math.atan(m)*180/Math.PI,sg=xp>=0?1:-1;
+  const n=Math.hypot(1,m),L2=.16;line(X(xp-L2/n),Y(y-L2*m/n),X(xp+L2/n),Y(y+L2*m/n),'#1565c0',2.4,fa*.8);
+  const sc=150,ux=sg/n,uy=sg*m/n;arrow(X(xp),Y(y),X(xp)+ux*T*sc,Y(y)-uy*T*sc,RED,3,fa);lab('T',X(xp)+ux*T*sc+8*sg,Y(y)-uy*T*sc-14,RED,26,'center',fa);
+  arrow(X(xp),Y(y),X(xp)+sg*Hh*sc,Y(y),GRN,2.2,fa*.9);lab('H',X(xp)+sg*Hh*sc+12*sg,Y(y)+14,GRN,24,'center',fa);
+  line(X(xp)+sg*Hh*sc,Y(y),X(xp)+ux*T*sc,Y(y)-uy*T*sc,GRN,1.6,fa*.8,[5,5]);dot(X(xp),Y(y));
+  panel(905,140,182,[['Cable slope',RED,23],["tan θ = y′ = 8f x / L²",INK],[`θ = ${th.toFixed(1)}°`,'#1565c0']],fa,RED,-.01);
+  panel(905,252,182,[['Cable tension',RED,23],['H = w L² / (8f)',INK],[`H = ${f2(Hh)} wL`,GRN],['T = H √(1 + y′²)',INK],[`T = ${f2(T)} wL`,RED]],ease(u-1.2),GRN,.01);
+  panel(905,418,182,[['At each tower',RED,23],['ΣFy = 0:',INK],['2 T sin θmax = wL',INK],[`Tmax = ${f2(Tm)} wL`,RED]],ease(u-2.4),RED,-.012);
+  for(const s of [-1,1]){const tn=4*r,nn=Math.hypot(1,tn);arrow(X(s*.5),Y(c+r),X(s*.5)+s*Tm*120/nn,Y(c+r)-Tm*120*tn/nn,RED,2.4,ease(u-2.6)*.9)}
+ }}
+
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;clock+=dt*(+sV.value);
+ if(q.has('t'))clock=+q.get('t');
+ if(auto&&clock>22){setScene(1-scene)}
+ ctx.clearRect(0,0,W,H);ctx.fillStyle='#fbf8f1';ctx.fillRect(0,0,W,H);
+ (scene==0?arch:susp)(clock);
+ txt(scene==0?'Case 1: Parabolic arch bridge':'Case 2: Suspension bridge cable',22,28,GRN,27,'left',1);
+ if(!q.has('t'))requestAnimationFrame(frame)}
+document.fonts&&document.fonts.ready.then(()=>{});requestAnimationFrame(frame);
+</script></body></html>
