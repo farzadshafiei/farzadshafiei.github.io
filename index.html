@@ -1,4 +1,12 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#000000;color:#e6ecf2}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#000000;color:#e6ecf2}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}/* dynamic top tabs: staggered entrance, sliding glow indicator, icon wiggle, reading progress */
+@keyframes navIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@keyframes icWiggle{0%,100%{transform:translateY(-2px) rotate(0)}30%{transform:translateY(-5px) rotate(-12deg) scale(1.08)}60%{transform:translateY(-3px) rotate(9deg)}}
+nav[aria-label="Sections"] a.nin{animation:navIn .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*70ms + .15s)}
+nav[aria-label="Sections"] a:hover .ic{animation:icWiggle .55s ease}
+nav[aria-label="Sections"] .nav-ind{position:absolute;left:0;top:0;height:3px;border-radius:3px;background:var(--c,var(--accent));box-shadow:0 0 12px var(--c,var(--accent));opacity:0;pointer-events:none;transition:transform .4s cubic-bezier(.3,1.35,.5,1),width .4s cubic-bezier(.3,1.35,.5,1),opacity .25s,background-color .3s,box-shadow .3s}
+nav[aria-label="Sections"] .nav-prog{position:absolute;left:0;right:0;bottom:-1px;height:2px;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#6bb7e3,#e8c547,#f09a6e,#7bd389,#c4a7ff,#5fd1c8,#ff8fa3);pointer-events:none}
+@media (prefers-reduced-motion:reduce){nav[aria-label="Sections"] a.nin,nav[aria-label="Sections"] a:hover .ic{animation:none}nav[aria-label="Sections"] .nav-ind{transition:none}}
+</style></head><body>
 <title>Farzad Shafiei Dizaji · Mathematics and Civil (Structural) Engineering Educator</title>
 <meta name="description" content="Farzad Shafiei Dizaji, mathematics and civil (structural) engineering educator. Seven years as a Lecturer at the University of Virginia teaching calculus, differential equations, linear algebra and probability to engineering students; research in smart structures, structural optimization and neural networks. CV, résumés, teaching and research statements.">
 <!-- Google tag (gtag.js): loads only on the live site, so previews are not counted -->
@@ -1977,5 +1985,23 @@ if(location.hash){var t=document.querySelector(location.hash);var w=t&&t.closest
 </script>
 <script>
 document.querySelectorAll('.theme-sw').forEach(function(b){b.addEventListener('click',function(){var h=document.documentElement,d=h.getAttribute('data-theme')==='dark';if(d)h.removeAttribute('data-theme');else h.setAttribute('data-theme','dark');try{localStorage.setItem('fsd-theme',d?'light':'dark')}catch(e){}});});
+</script>
+<script>
+(function(){var nav=document.querySelector('nav[aria-label="Sections"]');if(!nav)return;
+  var bar=document.createElement('span');bar.className='nav-ind';bar.setAttribute('aria-hidden','true');nav.appendChild(bar);
+  var prog=document.createElement('span');prog.className='nav-prog';prog.setAttribute('aria-hidden','true');nav.appendChild(prog);
+  var links=[].slice.call(nav.querySelectorAll('a[href^="#"]:not(.brand)'));
+  links.forEach(function(a,i){a.style.setProperty('--i',i);a.classList.add('nin');});
+  function place(a){if(!a){bar.style.opacity=0;return;}var ic=a.querySelector('.ic'),c=ic?getComputedStyle(ic).getPropertyValue('--c').trim():'';
+    bar.style.setProperty('--c',c||'var(--accent)');bar.style.width=a.offsetWidth+'px';
+    bar.style.transform='translate('+a.offsetLeft+'px,'+(a.offsetTop+a.offsetHeight+5)+'px)';bar.style.opacity=1;}
+  function cur(){return nav.querySelector('a.here');}
+  links.forEach(function(a){a.addEventListener('mouseenter',function(){place(a);});a.addEventListener('focus',function(){place(a);});});
+  nav.addEventListener('mouseleave',function(){place(cur());});
+  new MutationObserver(function(){if(!nav.matches(':hover'))place(cur());}).observe(nav,{subtree:true,attributes:true,attributeFilter:['class']});
+  var rz;window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){place(cur());},150);});
+  function pr(){var h=document.documentElement.scrollHeight-window.innerHeight;prog.style.transform='scaleX('+(h>0?Math.min(1,window.scrollY/h):0)+')';}
+  window.addEventListener('scroll',pr,{passive:true});pr();setTimeout(function(){place(cur());},900);
+})();
 </script>
 </body></html>
