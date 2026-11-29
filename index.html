@@ -6,6 +6,14 @@ nav[aria-label="Sections"] a:hover .ic{animation:icWiggle .55s ease}
 nav[aria-label="Sections"] .nav-ind{position:absolute;left:0;top:0;height:3px;border-radius:3px;background:var(--c,var(--accent));box-shadow:0 0 12px var(--c,var(--accent));opacity:0;pointer-events:none;transition:transform .4s cubic-bezier(.3,1.35,.5,1),width .4s cubic-bezier(.3,1.35,.5,1),opacity .25s,background-color .3s,box-shadow .3s}
 nav[aria-label="Sections"] .nav-prog{position:absolute;left:0;right:0;bottom:-1px;height:2px;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#6bb7e3,#e8c547,#f09a6e,#7bd389,#c4a7ff,#5fd1c8,#ff8fa3);pointer-events:none}
 @media (prefers-reduced-motion:reduce){nav[aria-label="Sections"] a.nin,nav[aria-label="Sections"] a:hover .ic{animation:none}nav[aria-label="Sections"] .nav-ind{transition:none}}
+/* glowing tabs: each icon breathes a soft glow in its own colour; hover and current tab glow brighter */
+@keyframes icGlow{0%,100%{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent),0 0 4px color-mix(in srgb,var(--c) 35%,transparent)}50%{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 85%,transparent),0 0 14px color-mix(in srgb,var(--c) 75%,transparent),0 0 26px color-mix(in srgb,var(--c) 35%,transparent)}}
+nav[aria-label="Sections"] .ic{animation:icGlow 3.2s ease-in-out infinite;animation-delay:calc(var(--i,0)*.4s)}
+nav[aria-label="Sections"] a:hover .ic,nav[aria-label="Sections"] a.here .ic{box-shadow:inset 0 0 0 1px var(--c),0 0 14px var(--c),0 0 30px color-mix(in srgb,var(--c) 55%,transparent)}
+nav[aria-label="Sections"] a:hover,nav[aria-label="Sections"] a.here{text-shadow:0 0 10px color-mix(in srgb,currentColor 55%,transparent)}
+nav[aria-label="Sections"] .cv{box-shadow:0 0 10px color-mix(in srgb,var(--accent) 45%,transparent);animation:cvGlow 3.2s ease-in-out infinite}
+@keyframes cvGlow{0%,100%{box-shadow:0 0 6px color-mix(in srgb,var(--accent) 30%,transparent)}50%{box-shadow:0 0 16px color-mix(in srgb,var(--accent) 70%,transparent)}}
+@media (prefers-reduced-motion:reduce){nav[aria-label="Sections"] .ic,nav[aria-label="Sections"] .cv{animation:none}}
 </style></head><body>
 <title>Farzad Shafiei Dizaji · Mathematics and Civil (Structural) Engineering Educator</title>
 <meta name="description" content="Farzad Shafiei Dizaji, mathematics and civil (structural) engineering educator. Seven years as a Lecturer at the University of Virginia teaching calculus, differential equations, linear algebra and probability to engineering students; research in smart structures, structural optimization and neural networks. CV, résumés, teaching and research statements.">
@@ -1991,7 +1999,7 @@ document.querySelectorAll('.theme-sw').forEach(function(b){b.addEventListener('c
   var bar=document.createElement('span');bar.className='nav-ind';bar.setAttribute('aria-hidden','true');nav.appendChild(bar);
   var prog=document.createElement('span');prog.className='nav-prog';prog.setAttribute('aria-hidden','true');nav.appendChild(prog);
   var links=[].slice.call(nav.querySelectorAll('a[href^="#"]:not(.brand)'));
-  links.forEach(function(a,i){a.style.setProperty('--i',i);a.classList.add('nin');});
+  links.forEach(function(a,i){a.style.setProperty('--i',i);a.classList.add('nin');var ic=a.querySelector('.ic');if(ic)ic.style.setProperty('--i',i);});
   function place(a){if(!a){bar.style.opacity=0;return;}var ic=a.querySelector('.ic'),c=ic?getComputedStyle(ic).getPropertyValue('--c').trim():'';
     bar.style.setProperty('--c',c||'var(--accent)');bar.style.width=a.offsetWidth+'px';
     bar.style.transform='translate('+a.offsetLeft+'px,'+(a.offsetTop+a.offsetHeight+5)+'px)';bar.style.opacity=1;}
